@@ -91,6 +91,26 @@ run_hdparm() {
   return 0
 }
 
+is_usb_device() {
+  local name sys
+  name="${DEVICE##*/}"
+  sys="$(readlink -f "/sys/block/${name}" 2>/dev/null || true)"
+  [[ "$sys" == */usb* ]]
+}
+
+print_failure_hint() {
+  echo >&2
+  if is_usb_device; then
+    echo "Hint: $DEVICE is connected via USB. Most USB bridges do not pass through" >&2
+    echo "ATA Security Erase commands (hdparm -I may still look fine). Connect the" >&2
+    echo "drive directly via SATA/NVMe or use a dock with ATA passthrough and retry." >&2
+  else
+    echo "Hint: ATA Security Erase often fails when the controller blocks the command," >&2
+    echo "the drive is security-frozen, or the link is not a native SATA/NVMe path." >&2
+    echo "Try a direct SATA/NVMe connection, or unfreeze via hot-plug / suspend-resume." >&2
+  fi
+}
+
 try_disable_password() {
   echo "Attempting to clear the temporary security password…" >&2
   if run_hdparm --user-master u --security-disable "$PASS" "$DEVICE"; then
@@ -155,6 +175,7 @@ if ! run_hdparm --user-master u --security-set-pass "$PASS" "$DEVICE"; then
   echo
   echo "Status:         $(status_badge failed)" >&2
   echo "Error: failed to set the temporary security password on $DEVICE." >&2
+  print_failure_hint
   exit 1
 fi
 
@@ -166,6 +187,7 @@ if ! run_hdparm --user-master u "$MODE" "$PASS" "$DEVICE"; then
   echo "Status:         $(status_badge failed)"
   echo "Secure erase failed after $(format_duration "$ELAPSED")." >&2
   try_disable_password
+  print_failure_hint
   exit 1
 fi
 END_TS="$(date +%s)"
