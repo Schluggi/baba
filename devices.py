@@ -104,7 +104,7 @@ class Device(object):
                 raise AttributeError(f'Unknown mode: {mode}')
 
     def _lifetime(self):
-        if self.smart_data is {} or self.smart_info is {}:
+        if not self.smart_data and not self.smart_info:
             raise Exception('Please fetch smart data first')
 
         lifetime = None
@@ -167,7 +167,7 @@ class Device(object):
         elif self.name.startswith('nvme'):
             if 'Critical Warning' in self.smart_data and self.smart_data['Critical Warning'] != '0x00':
                 health = 'WARN'
-            elif 'Warning  Comp. Temperature Time' in self.smart_data and self.smart_data['Warning  Comp. Temperature Time'] != '0':
+            elif 'Critical Comp. Temperature Time' in self.smart_data and self.smart_data['Critical Comp. Temperature Time'] != '0':
                 health = 'TEMP E'
             elif 'Warning  Comp. Temperature Time' in self.smart_data and self.smart_data['Warning  Comp. Temperature Time'] != '0':
                 health = 'TEMP W'

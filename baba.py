@@ -34,7 +34,7 @@ alternatives = {'model': ['/sys/block/{}/device/model', '/sys/block/{}/device/na
 
 updateSmartUrl = 'https://raw.githubusercontent.com/mirror/smartmontools/master/drivedb.h'
 
-parser = ArgumentParser(description=f'List all conntected drives and monitore the S.M.A.R.T.-status', epilog='Baba {__version__} ({__version__}) by Schluggi')
+parser = ArgumentParser(description='List all connected drives and monitor the S.M.A.R.T.-status', epilog=f'Baba {__version__} ({__versionDate__}) by Schluggi')
 parser.add_argument('device', help='only show specific device', nargs='?')
 parser.add_argument('-m', '--mib', help='show sizes in KiB, MiB, GiB, TiB and PiB', action='store_true')
 parser.add_argument('-u', '--update-drivedb', help='updating drivedb.h to increase the S.M.A.R.T. compatibility. This is equal to "update-smart-drivedb"', action='store_true')
@@ -175,8 +175,9 @@ def valuechecker(dev: str) -> list:
         rv['firmware'] = get_device_info_from_file(device.name, 'firmware')
 
     if rv['size'] == '-' and device.name.startswith('sr') is False:
-        size = int(get_device_info_from_file(device.name, 'size')) * 512
-        rv['size'] = convert_bytes(size)
+        raw_size = get_device_info_from_file(device.name, 'size')
+        if raw_size != '-':
+            rv['size'] = convert_bytes(int(raw_size) * 512)
 
     return [rv['model'],
             rv['serial'],
@@ -205,7 +206,7 @@ def short(s, max_len):
 def colorize(color, text):
     match color:
         case 'red':
-            return '\x1b[0m\x1b[41m\x1b[1m{text}\x1b[0m'
+            return f'\x1b[0m\x1b[41m\x1b[1m{text}\x1b[0m'
         case 'green':
             return f'\x1b[0m\x1b[42m\x1b[1m{text}\x1b[0m'
         case 'purple':
