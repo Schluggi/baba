@@ -10,9 +10,9 @@ PACKAGE_OWNER="${PACKAGE_OWNER:-schluggi}"
 
 mkdir -p "$(dirname "$OUT")"
 # Accessing repository.key creates the owner keypair if missing.
-if [ -n "${GITEA_TOKEN:-}" ]; then
+if [ -n "${REGISTRY_TOKEN:-}" ]; then
   curl --fail --silent --show-error \
-    --user "${GITEA_USER:-baba-release}:${GITEA_TOKEN}" \
+    --user "${REGISTRY_USER:?REGISTRY_USER required when REGISTRY_TOKEN is set}:${REGISTRY_TOKEN}" \
     "${GITEA_URL}/api/packages/${PACKAGE_OWNER}/debian/repository.key" \
     -o "$OUT"
 else

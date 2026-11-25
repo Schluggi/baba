@@ -43,6 +43,8 @@ jobs:
         env:
           GITEA_URL: ${{ gitea.server_url }}
           GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN || gitea.token }}
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
           GIT_AUTHOR_NAME: baba-release
           GIT_AUTHOR_EMAIL: baba-release@users.noreply.local
           GIT_COMMITTER_NAME: baba-release
