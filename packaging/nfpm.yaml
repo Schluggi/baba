@@ -1,0 +1,45 @@
+name: baba
+arch: all
+platform: linux
+version: ${VERSION}
+release: "1"
+section: utils
+priority: optional
+maintainer: Schluggi
+description: |
+  List connected drives and monitor S.M.A.R.T. status.
+  Also provides the secureerase helper for ATA security erase.
+homepage: https://git.gecloud.pl/schluggi/baba
+license: proprietary
+depends:
+  - python3
+  - smartmontools
+  - hdparm
+contents:
+  - src: baba.py
+    dst: /usr/lib/baba/baba.py
+    file_info:
+      mode: 0644
+  - src: devices.py
+    dst: /usr/lib/baba/devices.py
+    file_info:
+      mode: 0644
+  - src: packaging/baba
+    dst: /usr/bin/baba
+    file_info:
+      mode: 0755
+  - src: packaging/secureerase
+    dst: /usr/bin/secureerase
+    file_info:
+      mode: 0755
+overrides:
+  deb:
+    depends:
+      - python3
+      - smartmontools
+      - hdparm
+  rpm:
+    depends:
+      - python3
+      - smartmontools
+      - hdparm
