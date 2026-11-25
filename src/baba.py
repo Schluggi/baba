@@ -5,7 +5,7 @@ from shutil import copyfile, move
 from subprocess import TimeoutExpired
 from urllib.request import urlretrieve
 
-from devices import Device
+from devices import Device, parse_int_with_separators
 
 __version__ = '6.5.0'
 __versionDate__ = '2026-11-25'
@@ -41,7 +41,6 @@ parser.add_argument('-u', '--update-drivedb', help='updating drivedb.h to increa
 parser.add_argument('-t', '--timeout', help='the time to wait for a timeout in seconds (default 4)', nargs='?', default=4)
 parser.add_argument('-v', '--verbose', help='increase output verbosity', action='store_true')
 parser.add_argument('-V', '--version', action='version', version=f'Baba {__version__} ({__versionDate__})')
-parser.add_argument('-w', '--written', help='use 32 KB LBAs instead of the default 512 Bytes to calculate the "written" value (only for non-nvme devices)', action='store_true')
 
 args = parser.parse_args()
 
@@ -93,6 +92,26 @@ def convert_bytes(size: int, precision: int = 0) -> str:
         size /= conversion
 
     return size
+
+
+def written_unit_bytes(attribute_name: str, smart_info: dict) -> int:
+    """Infer bytes per Written count from SMART attr name or logical sector size."""
+    name = (attribute_name or '').lower()
+    if '32mib' in name:
+        return 32 * 1024 ** 2
+    if 'gib' in name:
+        return 1024 ** 3
+    if 'mib' in name:
+        return 1024 ** 2
+    if 'gb' in name:
+        return 1000 ** 3
+
+    for key in ('Sector Size', 'Sector Sizes'):
+        if key in smart_info:
+            sector = parse_int_with_separators(smart_info[key])
+            if sector:
+                return sector
+    return 512
 
 
 def grabber(d, attributes):
@@ -149,7 +168,7 @@ def valuechecker(dev: str) -> list:
 
         size = device.analyse('size')
         if size:
-            rv['size'] = convert_bytes(int(size))
+            rv['size'] = convert_bytes(size)
 
         rv['runtime'] = device.analyse('runtime') or rv['runtime']
         rv['rotation'] = device.analyse('rotation') or rv['rotation']
@@ -159,14 +178,12 @@ def valuechecker(dev: str) -> list:
 
         written = device.analyse('written')
         if written:
-            written = int(written.split(' [')[0].replace('.', ''))
+            count = written['count']
             if device.name.startswith('nvme'):
-                rv['written'] = convert_bytes(written * 512 * 1000, precision=1)
+                rv['written'] = convert_bytes(count * 512 * 1000, precision=1)
             else:
-                if args.written:
-                    rv['written'] = convert_bytes(written * 32000, precision=1)
-                else:
-                    rv['written'] = convert_bytes(written * 512, precision=1)
+                unit = written_unit_bytes(written.get('attribute_name'), device.smart_info)
+                rv['written'] = convert_bytes(count * unit, precision=1)
 
     if rv['model'] == '-':
         rv['model'] = get_device_info_from_file(device.name, ['vendor', 'model'])

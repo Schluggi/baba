@@ -105,14 +105,9 @@ sudo baba -t 10
 sudo baba --timeout 15 /dev/sdb
 ```
 
-### Written bytes with 32 KB LBAs
+### Written column
 
-For non-NVMe devices, recalculate the “Written” column using 32 KB LBAs instead of 512-byte sectors:
-
-```bash
-sudo baba -w
-sudo baba --written /dev/sda
-```
+NVMe uses Data Units Written (× 512 000 bytes). For SATA, the unit is taken from the SMART attribute name when the drive database renames it (e.g. GiB / 32 MiB), otherwise from the logical sector size (default 512 bytes). Keep the drive database current with `-u` for best results.
 
 ### Update smartmontools drive database
 

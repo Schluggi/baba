@@ -4,6 +4,17 @@ from subprocess import Popen, PIPE, STDOUT
 from sys import argv
 
 
+def parse_int_with_separators(value):
+    """Parse an integer from smartctl text, ignoring . /, and optional [hint] suffix."""
+    if value is None:
+        return None
+    text = str(value).split(' [', 1)[0].replace('.', '').replace(',', '')
+    rex = search(r'(\d+)', text)
+    if rex:
+        return int(rex.group(1))
+    return None
+
+
 class Device(object):
     def __init__(self, path, timeout=3):
         self.path = path
@@ -189,7 +200,6 @@ class Device(object):
         return health
 
     def _size(self):
-        size = None
         raw_size = None
 
         if 'Total NVM Capacity' in self.smart_info:
@@ -199,10 +209,7 @@ class Device(object):
             raw_size = self.smart_info['User Capacity']
 
         if raw_size:
-            rex = search(r'\s*([\d.]*)', raw_size.replace('.', '').replace(',', ''))
-            if rex:
-                size = rex.group(1)
-            return size
+            return parse_int_with_separators(raw_size)
 
     def _rotation(self):
         if self.name.startswith('nvme'):
@@ -237,17 +244,20 @@ class Device(object):
         return hours
 
     def _written(self):
-        raw_written = None
         if self.name.startswith('sd'):
             if '241' in self.smart_data:
-                return self.smart_data['241']['raw_value']  # Total_LBAs_Written
+                attr = self.smart_data['241']
+                count = parse_int_with_separators(attr['raw_value'])
+                if count is not None:
+                    return {
+                        'count': count,
+                        'attribute_name': attr.get('attribute_name', ''),
+                    }
         elif self.name.startswith('nvme'):
             if 'Data Units Written' in self.smart_data:
-                raw_written = self.smart_data['Data Units Written']
-                rex = search(r'\s*([\d.]*)', raw_written)
-                if rex:
-                    return rex.group(1)
-
+                count = parse_int_with_separators(self.smart_data['Data Units Written'])
+                if count is not None:
+                    return {'count': count, 'attribute_name': ''}
 
 
 if __name__ == '__main__':
