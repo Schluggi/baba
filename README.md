@@ -96,6 +96,7 @@ This sets a temporary security password and runs `hdparm --security-erase`. **Al
 ## From source
 
 ```bash
-sudo PYTHONPATH=. python3 baba.py
-sudo PYTHONPATH=. python3 baba.py /dev/sda -v
+sudo PYTHONPATH=src python3 src/baba.py
+sudo PYTHONPATH=src python3 src/baba.py /dev/sda -v
 ```
+

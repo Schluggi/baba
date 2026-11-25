@@ -7,8 +7,8 @@ ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 
 cd "$ROOT"
 
-sed -i "s/^__version__ = .*/__version__ = '${VERSION}'/" baba.py
-sed -i "s/^__versionDate__ = .*/__versionDate__ = '${DATE}'/" baba.py
+sed -i "s/^__version__ = .*/__version__ = '${VERSION}'/" src/baba.py
+sed -i "s/^__versionDate__ = .*/__versionDate__ = '${DATE}'/" src/baba.py
 
 mkdir -p dist
 rm -f dist/*.deb dist/*.rpm
