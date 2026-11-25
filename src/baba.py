@@ -153,7 +153,9 @@ def valuechecker(dev: str) -> list:
 
         rv['runtime'] = device.analyse('runtime') or rv['runtime']
         rv['rotation'] = device.analyse('rotation') or rv['rotation']
-        rv['lifetime'] = device.analyse('lifetime') or rv['lifetime']
+        lifetime = device.analyse('lifetime')
+        if lifetime is not None:
+            rv['lifetime'] = lifetime
 
         written = device.analyse('written')
         if written:

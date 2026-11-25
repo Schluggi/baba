@@ -58,7 +58,7 @@ class Device(object):
             for m in findall(r'^(.+):\s+(.*)', info_data, flags=M):
                 self.smart_info[m[0]] = m[1]
 
-            if self.name.startswith('sd') and self.smart_support == 'Enabled':
+            if self.name.startswith('sd') and smart_data:
                 for m in findall(r'^\s*(\d+)\s*([\w-]+)\s+(\w*)\s*(\w*)\s*(\w*)\s*([\w-]+)\s*([\w-]*)\s*(\w*)\s*([\w\-!]*)\s*(\d+)', smart_data, flags=M):
                     self.smart_data[m[0]] = {
                         'attribute_name': m[1],
@@ -133,13 +133,9 @@ class Device(object):
                 lifetime = 100 - used
 
         elif self.name.startswith('sd'):
+            # Normalized value from Wear/Life/Media_Wearout attrs (e.g. 177 Wear_Leveling_Count).
+            # Do not use Samsung 179 raw: "Used_Rsvd_Blk_*" raw 0 means unused reserves, not 0% life.
             lifetime = self._lifetime_from_wear_attrs()
-
-            # Samsung: Used_Reserve_Block_Count is also a remaining-life signal
-            if 'samsung' in self.vendor_model and '179' in self.smart_data:
-                smart_179 = int(self.smart_data['179']['raw_value'])
-                if lifetime is None or lifetime > smart_179:
-                    lifetime = smart_179
 
         return lifetime
 
