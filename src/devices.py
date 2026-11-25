@@ -134,7 +134,7 @@ class Device(object):
 
     def _lifetime(self):
         if not self.smart_data and not self.smart_info:
-            raise Exception('Please fetch smart data first')
+            return None
 
         lifetime = None
 
