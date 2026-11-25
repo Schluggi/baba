@@ -58,6 +58,8 @@ run_hdparm() {
     echo "$output" \
       | grep -vE '^security_password:' \
       | grep -vE 'password="' \
+      | grep -viE 'SG_IO:|bad/missing sense data' \
+      | grep -vE '^(/dev/[^:]+[[:space:]]*:|[[:space:]]*)$' \
       >&2 || true
     return 1
   fi
