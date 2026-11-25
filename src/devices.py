@@ -1,5 +1,5 @@
 from pprint import pprint
-from re import findall, M, search
+from re import findall, I, M, search
 from subprocess import Popen, PIPE, STDOUT
 from sys import argv
 
@@ -103,6 +103,24 @@ class Device(object):
             case _:
                 raise AttributeError(f'Unknown mode: {mode}')
 
+    def _lifetime_from_wear_attrs(self):
+        """Remaining life % from SATA attrs whose name matches Life / Wear / Media_Wearout."""
+        candidates = []
+        for attr in self.smart_data.values():
+            if not isinstance(attr, dict):
+                continue
+            name = attr.get('attribute_name', '')
+            if not search(r'Life|Wear|Media_Wearout', name, flags=I):
+                continue
+            try:
+                value = int(attr['value'])
+                int(attr['thresh'])  # require a numeric threshold
+            except (KeyError, TypeError, ValueError):
+                continue
+            if 0 <= value <= 100:
+                candidates.append(value)
+        return min(candidates) if candidates else None
+
     def _lifetime(self):
         if not self.smart_data and not self.smart_info:
             raise Exception('Please fetch smart data first')
@@ -115,29 +133,13 @@ class Device(object):
                 lifetime = 100 - used
 
         elif self.name.startswith('sd'):
-            if 'samsung' in self.vendor_model:
-                if '177' in self.smart_data:  # Wear_Leveling_Count
-                    lifetime = int(self.smart_data['177']['value'])
-				
-                elif '173' in self.smart_data:  # Wear_Leveling_Count
-                    lifetime = int(self.smart_data['173']['value'])
-                
-                if '179' in self.smart_data:  # Used_Reserve_Block_Count
-                    smart_179 = int(self.smart_data['179']['raw_value'])
+            lifetime = self._lifetime_from_wear_attrs()
 
-                    if lifetime:
-                        if lifetime > smart_179:
-                            lifetime = smart_179
-                    else:
-                        lifetime = smart_179
-
-            elif 'crucial' in self.vendor_model:
-                if '202' in self.smart_data:  # Remaining_lifetime_Perc or Percent_Lifetime_Used
-                    lifetime = int(self.smart_data['202']['raw_value'])
-
-            elif 'ocz' in self.vendor_model:
-                if '209' in self.smart_data:  # Remaining_Lifetime_Perc
-                    lifetime = int(self.smart_data['209']['raw_value'])
+            # Samsung: Used_Reserve_Block_Count is also a remaining-life signal
+            if 'samsung' in self.vendor_model and '179' in self.smart_data:
+                smart_179 = int(self.smart_data['179']['raw_value'])
+                if lifetime is None or lifetime > smart_179:
+                    lifetime = smart_179
 
         return lifetime
 
