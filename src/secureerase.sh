@@ -10,6 +10,31 @@ DEVICE="$1"
 HDPARM=/sbin/hdparm
 PASS=GEHEIM
 
+# Same background badges as baba.py colorize().
+colorize() {
+  local color="$1"
+  local text="$2"
+  case "$color" in
+    red)    printf '\x1b[0m\x1b[41m\x1b[1m%s\x1b[0m' "$text" ;;
+    green)  printf '\x1b[0m\x1b[42m\x1b[1m%s\x1b[0m' "$text" ;;
+    purple) printf '\x1b[0m\x1b[45m\x1b[1m%s\x1b[0m' "$text" ;;
+    blue)   printf '\x1b[0m\x1b[44m\x1b[1m%s\x1b[0m' "$text" ;;
+    dark)   printf '\x1b[0m\x1b[40m\x1b[1m%s\x1b[0m' "$text" ;;
+    yellow) printf '\x1b[0m\x1b[1m\x1b[43m\x1b[30m%s\x1b[0m' "$text" ;;
+    *)      printf '%s' "$text" ;;
+  esac
+}
+
+status_badge() {
+  case "$1" in
+    ok)      colorize green  '    OK    ' ;;
+    failed)  colorize red    '  FAILED  ' ;;
+    warning) colorize yellow ' WARNING  ' ;;
+    running) colorize blue   ' RUNNING  ' ;;
+    *)       printf '%s' "$1" ;;
+  esac
+}
+
 format_duration() {
   local total="${1:-0}"
   local hours=$((total / 3600))
@@ -69,9 +94,9 @@ run_hdparm() {
 try_disable_password() {
   echo "Attempting to clear the temporary security password…" >&2
   if run_hdparm --user-master u --security-disable "$PASS" "$DEVICE"; then
-    echo "Temporary security password cleared." >&2
+    echo "Status:         $(status_badge ok) temporary password cleared" >&2
   else
-    echo "Warning: could not clear the temporary password on $DEVICE." >&2
+    echo "Status:         $(status_badge warning) could not clear temporary password on $DEVICE" >&2
     echo "The drive may still be locked with password \"$PASS\"." >&2
   fi
 }
@@ -79,6 +104,7 @@ try_disable_password() {
 IDENT="$(sudo "$HDPARM" -I "$DEVICE" 2>/dev/null)"
 
 if echo "$IDENT" | grep -E $'\tfrozen' | grep -qv 'not'; then
+  echo "Status:         $(status_badge failed)" >&2
   echo "Error: $DEVICE security is frozen. Secure erase cannot run." >&2
   echo "Unfreeze by hot-plugging the drive or suspending/resuming the system, then retry." >&2
   exit 1
@@ -103,6 +129,7 @@ elif echo "$IDENT" | grep -qi 'SECURITY ERASE UNIT'; then
       | sed 's/ for SECURITY ERASE UNIT//'
   )"
 else
+  echo "Status:         $(status_badge failed)" >&2
   echo "Error: $DEVICE does not support ATA Security Erase (neither enhanced nor normal)." >&2
   exit 1
 fi
@@ -120,10 +147,13 @@ echo
 echo "Device:         $DEVICE"
 echo "Method:         $LABEL"
 echo "Estimated time: $ESTIMATE_DISPLAY"
+echo "Status:         $(status_badge running)"
 echo
 echo "Starting secure erase…"
 
 if ! run_hdparm --user-master u --security-set-pass "$PASS" "$DEVICE"; then
+  echo
+  echo "Status:         $(status_badge failed)" >&2
   echo "Error: failed to set the temporary security password on $DEVICE." >&2
   exit 1
 fi
@@ -133,6 +163,7 @@ if ! run_hdparm --user-master u "$MODE" "$PASS" "$DEVICE"; then
   END_TS="$(date +%s)"
   ELAPSED=$((END_TS - START_TS))
   echo
+  echo "Status:         $(status_badge failed)"
   echo "Secure erase failed after $(format_duration "$ELAPSED")." >&2
   try_disable_password
   exit 1
@@ -141,6 +172,7 @@ END_TS="$(date +%s)"
 ELAPSED=$((END_TS - START_TS))
 
 echo
+echo "Status:         $(status_badge ok)"
 echo "Secure erase completed."
 echo "Estimated time: $ESTIMATE_DISPLAY"
 echo "Elapsed time:   $(format_duration "$ELAPSED")"
