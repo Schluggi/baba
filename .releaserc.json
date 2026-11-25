@@ -38,11 +38,11 @@
       {
         "assets": [
           {
-            "path": "dist/*.deb",
+            "path": "dist/baba-v*.deb",
             "label": "Debian package"
           },
           {
-            "path": "dist/*.rpm",
+            "path": "dist/baba-v*.rpm",
             "label": "RPM package"
           }
         ]

@@ -12,10 +12,10 @@ Download the `.deb` or `.rpm` from the [Gitea Releases](https://git.gecloud.pl/s
 
 ```bash
 # Debian / Ubuntu
-sudo apt install ./baba_*_all.deb
+sudo apt install ./baba-v<version>.deb
 
 # Fedora / RHEL / openSUSE
-sudo rpm -Uvh baba-*-1.noarch.rpm
+sudo rpm -Uvh baba-v<version>.rpm
 ```
 
 Older builds are also available at [files.das-it-gesicht.de](https://files.das-it-gesicht.de/Projekte/Baba/).

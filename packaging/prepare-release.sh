@@ -14,5 +14,5 @@ mkdir -p dist
 rm -f dist/*.deb dist/*.rpm
 
 export VERSION
-nfpm package --config packaging/nfpm.yaml --packager deb --target dist/
-nfpm package --config packaging/nfpm.yaml --packager rpm --target dist/
+nfpm package --config packaging/nfpm.yaml --packager deb --target "dist/baba-v${VERSION}.deb"
+nfpm package --config packaging/nfpm.yaml --packager rpm --target "dist/baba-v${VERSION}.rpm"
