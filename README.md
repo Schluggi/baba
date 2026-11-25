@@ -91,7 +91,7 @@ ATA Security Erase helper. Pass the target device path:
 sudo secureerase /dev/sdX
 ```
 
-This sets a temporary security password and runs `hdparm --security-erase`. **All data on the drive will be destroyed.** Only use on drives you intend to wipe.
+This sets a temporary security password and runs `hdparm --security-erase-enhanced` when the drive supports it, otherwise `--security-erase`. If neither is supported, the script exits with an error. **All data on the drive will be destroyed.** Only use on drives you intend to wipe.
 
 ## From source
 
