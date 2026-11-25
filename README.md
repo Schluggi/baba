@@ -111,11 +111,16 @@ NVMe uses Data Units Written (× 512 000 bytes). For SATA, the unit is taken f
 
 ### Update smartmontools drive database
 
-Improves S.M.A.R.T. compatibility (same idea as `update-smart-drivedb`):
+Package install/upgrade already runs `update-smart-drivedb`. Manually:
 
 ```bash
+# Signed release-branch DB (recommended; wraps update-smart-drivedb)
 sudo baba -u
 sudo baba --update-drivedb
+
+# Unsigned trunk/master DB when you need newer drive definitions
+sudo baba -U
+sudo baba --update-drivedb-trunk
 ```
 
 ### Help

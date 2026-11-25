@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 from argparse import ArgumentParser
 from os import listdir, getuid
-from shutil import copyfile, move
-from subprocess import TimeoutExpired
+from shutil import copyfile, move, which
+from subprocess import TimeoutExpired, run
 from urllib.request import urlretrieve
 
 from devices import Device, parse_int_with_separators
@@ -33,11 +33,14 @@ alternatives = {'model': ['/sys/block/{}/device/model', '/sys/block/{}/device/na
 #              'serial': r'\s*SerialNo=([\w\s\-]*)[\,\n]'}
 
 updateSmartUrl = 'https://raw.githubusercontent.com/mirror/smartmontools/master/drivedb.h'
+drivedbPath = '/var/lib/smartmontools/drivedb/drivedb.h'
 
 parser = ArgumentParser(description='List all connected drives and monitor the S.M.A.R.T.-status', epilog=f'Baba {__version__} ({__versionDate__}) by Schluggi')
 parser.add_argument('device', help='only show specific device', nargs='?')
 parser.add_argument('-m', '--mib', help='show sizes in KiB, MiB, GiB, TiB and PiB', action='store_true')
-parser.add_argument('-u', '--update-drivedb', help='updating drivedb.h to increase the S.M.A.R.T. compatibility. This is equal to "update-smart-drivedb"', action='store_true')
+update_group = parser.add_mutually_exclusive_group()
+update_group.add_argument('-u', '--update-drivedb', help='run update-smart-drivedb (signed release-branch database)', action='store_true')
+update_group.add_argument('-U', '--update-drivedb-trunk', help='download unsigned trunk/master drivedb.h (newer, unverified)', action='store_true')
 parser.add_argument('-t', '--timeout', help='the time to wait for a timeout in seconds (default 4)', nargs='?', default=4)
 parser.add_argument('-v', '--verbose', help='increase output verbosity', action='store_true')
 parser.add_argument('-V', '--version', action='version', version=f'Baba {__version__} ({__versionDate__})')
@@ -65,15 +68,23 @@ def get_device_info_from_file(devname: str, keys: str or list) -> str:
 
 
 def update_drivedb():
-    """Downloading and update the drivedb.h"""
-    print('Downloading new drivedb...', flush=True, end='')
-    urlretrieve(updateSmartUrl, '/var/lib/smartmontools/drivedb/drivedb.h.new')
+    """Run the official update-smart-drivedb helper."""
+    cmd = which('update-smart-drivedb') or '/usr/sbin/update-smart-drivedb'
+    result = run([cmd], check=False)
+    if result.returncode != 0:
+        exit(result.returncode)
+
+
+def update_drivedb_trunk():
+    """Download unsigned trunk/master drivedb.h for newer drive definitions."""
+    print('Downloading new drivedb (trunk, unsigned)...', flush=True, end='')
+    urlretrieve(updateSmartUrl, f'{drivedbPath}.new')
 
     print('OK\nBackuping current drivedb...', flush=True, end='')
-    copyfile('/var/lib/smartmontools/drivedb/drivedb.h', '/var/lib/smartmontools/drivedb/drivedb.h.old')
+    copyfile(drivedbPath, f'{drivedbPath}.old')
 
     print('OK\nActivate new drivedb...', flush=True, end='')
-    move('/var/lib/smartmontools/drivedb/drivedb.h.new', '/var/lib/smartmontools/drivedb/drivedb.h')
+    move(f'{drivedbPath}.new', drivedbPath)
 
     print('OK\nFinish!')
 
@@ -246,6 +257,10 @@ if getuid() != 0:
 
 elif args.update_drivedb:
     update_drivedb()
+    exit()
+
+elif args.update_drivedb_trunk:
+    update_drivedb_trunk()
     exit()
 
 elif args.device:

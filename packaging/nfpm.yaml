@@ -50,6 +50,8 @@ contents:
     packager: rpm
     file_info:
       mode: 0644
+scripts:
+  postinstall: packaging/postinstall.sh
 overrides:
   deb:
     depends:
