@@ -34,6 +34,7 @@ echo "Types: deb
 URIs: https://git.gecloud.pl/api/packages/schluggi/debian
 Suites: stable
 Components: main
+Architectures: all
 Signed-By: /usr/share/keyrings/schluggi-archive-keyring.asc" \
   | sudo tee /etc/apt/sources.list.d/schluggi.sources
 sudo apt update

@@ -2,4 +2,5 @@ Types: deb
 URIs: https://git.gecloud.pl/api/packages/schluggi/debian
 Suites: stable
 Components: main
+Architectures: all
 Signed-By: /usr/share/keyrings/schluggi-archive-keyring.asc
