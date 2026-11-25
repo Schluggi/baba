@@ -91,11 +91,21 @@ run_hdparm() {
   return 0
 }
 
+PASSWORD_SET=0
+ERASE_DONE=0
+
 is_usb_device() {
   local name sys
   name="${DEVICE##*/}"
   sys="$(readlink -f "/sys/block/${name}" 2>/dev/null || true)"
   [[ "$sys" == */usb* ]]
+}
+
+# True when ATA security is enabled (password active), not merely "supported".
+security_is_enabled() {
+  local ident
+  ident="$(sudo "$HDPARM" -I "$DEVICE" 2>/dev/null || true)"
+  echo "$ident" | grep -E $'\tenabled' | grep -qv 'not'
 }
 
 print_failure_hint() {
@@ -111,15 +121,42 @@ print_failure_hint() {
   fi
 }
 
-try_disable_password() {
-  echo "Attempting to clear the temporary security password…" >&2
-  if run_hdparm --user-master u --security-disable "$PASS" "$DEVICE"; then
+# Remove the temporary password set by this script (no secure erase).
+clear_temporary_password() {
+  if [[ "$PASSWORD_SET" -ne 1 ]]; then
+    return 0
+  fi
+  if ! security_is_enabled; then
+    PASSWORD_SET=0
+    echo "Status:         $(status_badge ok) no temporary password active" >&2
+    return 0
+  fi
+
+  echo "Clearing temporary security password (without secure erase)…" >&2
+  if run_hdparm --user-master u --security-disable "$PASS" "$DEVICE" \
+     && ! security_is_enabled; then
+    PASSWORD_SET=0
     echo "Status:         $(status_badge ok) temporary password cleared" >&2
-  else
-    echo "Status:         $(status_badge warning) could not clear temporary password on $DEVICE" >&2
-    echo "The drive may still be locked with password \"$PASS\"." >&2
+    return 0
+  fi
+
+  echo "Status:         $(status_badge warning) could not clear temporary password on $DEVICE" >&2
+  echo "The drive may still be locked with password \"$PASS\"." >&2
+  echo "Remove it later with:" >&2
+  echo "  sudo hdparm --user-master u --security-disable $PASS $DEVICE" >&2
+  return 1
+}
+
+cleanup_on_exit() {
+  if [[ "$ERASE_DONE" -eq 1 ]]; then
+    return 0
+  fi
+  if [[ "$PASSWORD_SET" -eq 1 ]]; then
+    clear_temporary_password || true
   fi
 }
+
+trap cleanup_on_exit EXIT
 
 IDENT="$(sudo "$HDPARM" -I "$DEVICE" 2>/dev/null)"
 
@@ -179,6 +216,17 @@ if ! run_hdparm --user-master u --security-set-pass "$PASS" "$DEVICE"; then
   exit 1
 fi
 
+# Only treat the password as set if IDENTIFY confirms security is enabled.
+if security_is_enabled; then
+  PASSWORD_SET=1
+else
+  echo
+  echo "Status:         $(status_badge failed)" >&2
+  echo "Error: security password was not enabled on $DEVICE (command may have been ignored)." >&2
+  print_failure_hint
+  exit 1
+fi
+
 START_TS="$(date +%s)"
 if ! run_hdparm --user-master u "$MODE" "$PASS" "$DEVICE"; then
   END_TS="$(date +%s)"
@@ -186,10 +234,12 @@ if ! run_hdparm --user-master u "$MODE" "$PASS" "$DEVICE"; then
   echo
   echo "Status:         $(status_badge failed)"
   echo "Secure erase failed after $(format_duration "$ELAPSED")." >&2
-  try_disable_password
+  clear_temporary_password || true
   print_failure_hint
   exit 1
 fi
+ERASE_DONE=1
+PASSWORD_SET=0
 END_TS="$(date +%s)"
 ELAPSED=$((END_TS - START_TS))
 
