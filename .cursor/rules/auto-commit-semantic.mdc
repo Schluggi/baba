@@ -1,0 +1,35 @@
+---
+description: Nach abgeschlossener Arbeit automatisch mit Conventional Commits committen
+alwaysApply: true
+---
+
+# Auto-commit with semantic messages
+
+Nach jeder abgeschlossenen Aufgabe (Feature, Fix, Refactor, Docs, Config, …) **automatisch committen**. Nicht auf eine explizite Commit-Anfrage warten. Nie pushen, außer der User verlangt es.
+
+## Commit message format (Conventional Commits)
+
+```
+<type>(<optional-scope>): <short description in English>
+```
+
+Types: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`, `perf`, `ci`, `build`
+
+- Imperative mood, lowercase description, no trailing period
+- Focus on **why**, keep it to 1–2 sentences max (subject + optional body)
+- One logical change per commit when practical; otherwise one commit covering the finished task
+
+Examples:
+
+```
+feat: add secure erase dry-run mode
+fix: handle missing smartctl output
+chore: enable semantic auto-commit rule
+```
+
+## Git safety (unchanged)
+
+- Never update git config; never skip hooks; never force-push main/master
+- Do not commit secrets (`.env`, credentials, keys)
+- Before commit: `git status`, `git diff`, `git log` for style; stage relevant files; commit via HEREDOC; verify with `git status`
+- If a hook fails: fix and create a **new** commit (do not amend unless amend rules allow)
