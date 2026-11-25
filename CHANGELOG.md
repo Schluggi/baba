@@ -1,3 +1,9 @@
+## [6.4.1](https://git.gecloud.pl/schluggi/baba/compare/6.4.0...6.4.1) (2026-11-25)
+
+### Bug Fixes
+
+* publish release assets as baba-v<version>.deb/rpm ([63f7104](https://git.gecloud.pl/schluggi/baba/commit/63f71043871c750b981f562693e42bafbc0ff4c6))
+
 ## [6.4.0](https://git.gecloud.pl/schluggi/baba/compare/6.3.1...6.4.0) (2026-11-25)
 
 ### Features
