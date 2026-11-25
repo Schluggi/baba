@@ -34,7 +34,7 @@ class Device(object):
 #        if returncode != 0:  # TODO: IMPROVE ERROR HANDLING!
 #            raise FileNotFoundError(self.path)
         try:
-            rex_support = search('SMART support is:\s*(Enabled|Disabled)', output)
+            rex_support = search(r'SMART support is:\s*(Enabled|Disabled)', output)
             if rex_support:
                 self.smart_support = rex_support.group(1)
 
@@ -49,17 +49,17 @@ class Device(object):
             else:
                 info_data, smart_data = output.split('=== START OF READ SMART DATA SECTION ===')
 
-            rex_health = search('(SMART overall-health self-assessment test result:|SMART Health Status:)\s*([\w\s\-!]+?)\n', output)
+            rex_health = search(r'(SMART overall-health self-assessment test result:|SMART Health Status:)\s*([\w\s\-!]+?)\n', output)
 
             if rex_health:
                 self.smart_health = rex_health.group(2).strip()
 
 
-            for m in findall('^(.+):\s+(.*)', info_data, flags=M):
+            for m in findall(r'^(.+):\s+(.*)', info_data, flags=M):
                 self.smart_info[m[0]] = m[1]
 
             if self.name.startswith('sd') and self.smart_support == 'Enabled':
-                for m in findall('^\s*(\d+)\s*([\w-]+)\s+(\w*)\s*(\w*)\s*(\w*)\s*([\w-]+)\s*([\w-]*)\s*(\w*)\s*([\w\-!]*)\s*(\d+)', smart_data, flags=M):
+                for m in findall(r'^\s*(\d+)\s*([\w-]+)\s+(\w*)\s*(\w*)\s*(\w*)\s*([\w-]+)\s*([\w-]*)\s*(\w*)\s*([\w\-!]*)\s*(\d+)', smart_data, flags=M):
                     self.smart_data[m[0]] = {
                         'attribute_name': m[1],
                         'flag': m[2],
@@ -73,7 +73,7 @@ class Device(object):
                     }
 
             elif self.name.startswith('nvme'):
-                for m in findall('^(.+):\s+(.*)', smart_data, flags=M):
+                for m in findall(r'^(.+):\s+(.*)', smart_data, flags=M):
                     self.smart_data[m[0]] = m[1]
 
             if 'Vendor' in self.smart_info:
@@ -190,7 +190,7 @@ class Device(object):
             raw_size = self.smart_info['User Capacity']
 
         if raw_size:
-            rex = search('\s*([\d.]*)', raw_size.replace('.', '').replace(',', ''))
+            rex = search(r'\s*([\d.]*)', raw_size.replace('.', '').replace(',', ''))
             if rex:
                 size = rex.group(1)
             return size
@@ -235,7 +235,7 @@ class Device(object):
         elif self.name.startswith('nvme'):
             if 'Data Units Written' in self.smart_data:
                 raw_written = self.smart_data['Data Units Written']
-                rex = search('\s*([\d.]*)', raw_written)
+                rex = search(r'\s*([\d.]*)', raw_written)
                 if rex:
                     return rex.group(1)
 
