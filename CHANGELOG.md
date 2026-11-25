@@ -1,3 +1,19 @@
+## [7.0.0](https://git.gecloud.pl/schluggi/baba/compare/6.6.0...7.0.0) (2026-11-25)
+
+### ⚠ BREAKING CHANGES
+
+* parse Written with locale separators and infer SATA units
+
+### Features
+
+* wrap -u via update-smart-drivedb and refresh DB on install ([d89c368](https://git.gecloud.pl/schluggi/baba/commit/d89c36820dfa4fd41f5ee31f3203c762d472eb32))
+
+### Bug Fixes
+
+* **packaging:** limit apt source to architecture all ([ad85b28](https://git.gecloud.pl/schluggi/baba/commit/ad85b28f9a5f5b6c07703239d5ade7beced8bafc))
+* parse Written with locale separators and infer SATA units ([203c4be](https://git.gecloud.pl/schluggi/baba/commit/203c4be15987a453ba6b8e140fac3e685b41ace7))
+* show Wear_Leveling_Count in Life instead of hiding as dash ([16a9517](https://git.gecloud.pl/schluggi/baba/commit/16a9517e1a472a974c3301456cd877c3b4bc28a6))
+
 ## [6.6.0](https://git.gecloud.pl/schluggi/baba/compare/6.5.0...6.6.0) (2026-11-25)
 
 ### Features
