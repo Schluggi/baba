@@ -1,3 +1,13 @@
+## [6.6.0](https://git.gecloud.pl/schluggi/baba/compare/6.5.0...6.6.0) (2026-11-25)
+
+### Features
+
+* flag failing drives via SMART 196 and NVMe spare ([845b4ed](https://git.gecloud.pl/schluggi/baba/commit/845b4edcafa905e9bf2a2b96d01227f6dfe4faf3))
+
+### Bug Fixes
+
+* **ci:** authenticate package uploads with REGISTRY_USER/TOKEN ([5f2f510](https://git.gecloud.pl/schluggi/baba/commit/5f2f51018dd50a57d15f7d0275f88df1a8596be3))
+
 ## [6.5.0](https://git.gecloud.pl/schluggi/baba/compare/6.4.1...6.5.0) (2026-11-25)
 
 ### Features
