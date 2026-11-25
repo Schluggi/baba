@@ -8,14 +8,59 @@ Supported device prefixes: `sd`, `nvme`, `vd`, `mmcblk`, `sr`.
 
 ## Install
 
-Download the `.deb` or `.rpm` from the [Gitea Releases](https://git.gecloud.pl/schluggi/baba/releases) page.
+### APT (Debian / Ubuntu)
+
+One-time bootstrap from a [release](https://git.gecloud.pl/schluggi/baba/releases) `.deb` (also installs the Gitea APT source + key):
 
 ```bash
-# Debian / Ubuntu
 sudo apt install ./baba-v<version>.deb
+sudo apt update
+```
 
-# Fedora / RHEL / openSUSE
+Afterwards updates work via the registry:
+
+```bash
+sudo apt install --only-upgrade baba
+```
+
+Or configure the source manually without a local `.deb`:
+
+```bash
+sudo mkdir -p /etc/apt/keyrings
+sudo curl -fsSL \
+  https://git.gecloud.pl/api/packages/schluggi/debian/repository.key \
+  -o /usr/share/keyrings/baba-archive-keyring.asc
+echo "Types: deb
+URIs: https://git.gecloud.pl/api/packages/schluggi/debian
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/baba-archive-keyring.asc" \
+  | sudo tee /etc/apt/sources.list.d/baba.sources
+sudo apt update
+sudo apt install baba
+```
+
+### RPM (Fedora / RHEL / openSUSE)
+
+One-time bootstrap from a [release](https://git.gecloud.pl/schluggi/baba/releases) `.rpm` (also installs the Gitea yum/dnf repo):
+
+```bash
 sudo rpm -Uvh baba-v<version>.rpm
+# or: sudo dnf install ./baba-v<version>.rpm
+```
+
+Afterwards updates work via the registry:
+
+```bash
+sudo dnf upgrade baba
+```
+
+Or configure the repo manually:
+
+```bash
+sudo dnf config-manager --add-repo \
+  https://git.gecloud.pl/api/packages/schluggi/rpm.repo
+sudo dnf install baba
 ```
 
 Older builds are also available at [files.das-it-gesicht.de](https://files.das-it-gesicht.de/Projekte/Baba/).

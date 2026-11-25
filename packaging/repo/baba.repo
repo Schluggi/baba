@@ -1,0 +1,6 @@
+[baba]
+name=baba - Gitea Packages
+baseurl=https://git.gecloud.pl/api/packages/schluggi/rpm
+enabled=1
+gpgcheck=1
+gpgkey=https://git.gecloud.pl/api/packages/schluggi/rpm/repository.key

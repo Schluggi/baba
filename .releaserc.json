@@ -23,7 +23,8 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "packaging/prepare-release.sh ${nextRelease.version} $(date -u +%Y-%m-%d)"
+        "prepareCmd": "packaging/prepare-release.sh ${nextRelease.version} $(date -u +%Y-%m-%d)",
+        "publishCmd": "packaging/publish-packages.sh ${nextRelease.version}"
       }
     ],
     [

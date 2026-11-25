@@ -10,6 +10,9 @@ cd "$ROOT"
 sed -i "s/^__version__ = .*/__version__ = '${VERSION}'/" src/baba.py
 sed -i "s/^__versionDate__ = .*/__versionDate__ = '${DATE}'/" src/baba.py
 
+# Embed current Gitea Debian signing key so apt trusts the registry after install.
+packaging/fetch-debian-key.sh "$ROOT/packaging/repo/baba-archive-keyring.asc"
+
 mkdir -p dist
 rm -f dist/*.deb dist/*.rpm
 
