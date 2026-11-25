@@ -39,11 +39,11 @@
         "assets": [
           {
             "path": "dist/baba-v*.deb",
-            "label": "Debian package"
+            "name": "baba-v${nextRelease.version}.deb"
           },
           {
             "path": "dist/baba-v*.rpm",
-            "label": "RPM package"
+            "name": "baba-v${nextRelease.version}.rpm"
           }
         ]
       }
