@@ -2,7 +2,7 @@
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
-OUT="${1:-$ROOT/packaging/repo/baba-archive-keyring.asc}"
+OUT="${1:-$ROOT/packaging/repo/schluggi-archive-keyring.asc}"
 
 GITEA_URL="${GITEA_URL:-https://git.gecloud.pl}"
 GITEA_URL="${GITEA_URL%/}"

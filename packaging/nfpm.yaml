@@ -33,19 +33,19 @@ contents:
     dst: /usr/bin/secureerase
     file_info:
       mode: 0755
-  - src: packaging/repo/baba.sources
-    dst: /etc/apt/sources.list.d/baba.sources
+  - src: packaging/repo/schluggi.sources
+    dst: /etc/apt/sources.list.d/schluggi.sources
     type: config
     packager: deb
     file_info:
       mode: 0644
-  - src: packaging/repo/baba-archive-keyring.asc
-    dst: /usr/share/keyrings/baba-archive-keyring.asc
+  - src: packaging/repo/schluggi-archive-keyring.asc
+    dst: /usr/share/keyrings/schluggi-archive-keyring.asc
     packager: deb
     file_info:
       mode: 0644
-  - src: packaging/repo/baba.repo
-    dst: /etc/yum.repos.d/baba.repo
+  - src: packaging/repo/schluggi.repo
+    dst: /etc/yum.repos.d/schluggi.repo
     type: config
     packager: rpm
     file_info:

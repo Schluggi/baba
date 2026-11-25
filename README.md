@@ -29,13 +29,13 @@ Or configure the source manually without a local `.deb`:
 sudo mkdir -p /etc/apt/keyrings
 sudo curl -fsSL \
   https://git.gecloud.pl/api/packages/schluggi/debian/repository.key \
-  -o /usr/share/keyrings/baba-archive-keyring.asc
+  -o /usr/share/keyrings/schluggi-archive-keyring.asc
 echo "Types: deb
 URIs: https://git.gecloud.pl/api/packages/schluggi/debian
 Suites: stable
 Components: main
-Signed-By: /usr/share/keyrings/baba-archive-keyring.asc" \
-  | sudo tee /etc/apt/sources.list.d/baba.sources
+Signed-By: /usr/share/keyrings/schluggi-archive-keyring.asc" \
+  | sudo tee /etc/apt/sources.list.d/schluggi.sources
 sudo apt update
 sudo apt install baba
 ```
