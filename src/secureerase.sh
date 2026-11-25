@@ -73,15 +73,15 @@ if [[ -n "${ESTIMATE_RAW:-}" && "$ESTIMATE_SECS" -gt 0 ]]; then
 elif [[ -n "${ESTIMATE_RAW:-}" ]]; then
   ESTIMATE_DISPLAY="$ESTIMATE_RAW"
 else
-  ESTIMATE_DISPLAY="unbekannt"
+  ESTIMATE_DISPLAY="unknown"
 fi
 
 echo
-echo "Device:          $DEVICE"
-echo "Methode:         $LABEL"
-echo "Geschätzte Zeit: $ESTIMATE_DISPLAY"
+echo "Device:         $DEVICE"
+echo "Method:         $LABEL"
+echo "Estimated time: $ESTIMATE_DISPLAY"
 echo
-echo "Starte Secure Erase …"
+echo "Starting secure erase…"
 echo
 
 sudo "$HDPARM" --user-master u --security-set-pass "$PASS" "$DEVICE"
@@ -92,7 +92,7 @@ END_TS="$(date +%s)"
 ELAPSED=$((END_TS - START_TS))
 
 echo
-echo "Secure Erase abgeschlossen."
-echo "Geschätzte Zeit: $ESTIMATE_DISPLAY"
-echo "Benötigte Zeit:  $(format_duration "$ELAPSED")"
+echo "Secure erase completed."
+echo "Estimated time: $ESTIMATE_DISPLAY"
+echo "Elapsed time:   $(format_duration "$ELAPSED")"
 echo
