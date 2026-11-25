@@ -159,7 +159,7 @@ class Device(object):
                     if int(self.smart_data['199']['raw_value']) >= 500:
                         health = 'UDMA'
 
-                for i in [str(i) for i in [5, 187, 197, 198] if str(i) in self.smart_data]:  # 5:Reallocated_Sector_Ct, 187:Uncorrectable_Error_Cnt, 197:Current_Pending_Sector, 198:Uncorrectable_Sector_Count
+                for i in [str(i) for i in [5, 187, 196, 197, 198] if str(i) in self.smart_data]:  # 5:Reallocated_Sector_Ct, 187:Uncorrectable_Error_Cnt, 196:Reallocated_Event_Count, 197:Current_Pending_Sector, 198:Uncorrectable_Sector_Count
                     sector_sum += int(self.smart_data[i]['raw_value'])
 
                 #: TODO -> INCORRECT!
@@ -167,8 +167,19 @@ class Device(object):
                     sector_sum += int(self.smart_data['172']['raw_value'])
 
         elif self.name.startswith('nvme'):
+            spare_low = False
+            if 'Available Spare' in self.smart_data and 'Available Spare Threshold' in self.smart_data:
+                try:
+                    spare = int(self.smart_data['Available Spare'].split('%')[0])
+                    thresh = int(self.smart_data['Available Spare Threshold'].split('%')[0])
+                    spare_low = spare <= thresh
+                except ValueError:
+                    pass
+
             if 'Critical Warning' in self.smart_data and self.smart_data['Critical Warning'] != '0x00':
                 health = 'WARN'
+            elif spare_low:
+                health = 'SPARE'
             elif 'Critical Comp. Temperature Time' in self.smart_data and self.smart_data['Critical Comp. Temperature Time'] != '0':
                 health = 'TEMP E'
             elif 'Warning  Comp. Temperature Time' in self.smart_data and self.smart_data['Warning  Comp. Temperature Time'] != '0':

@@ -268,6 +268,9 @@ for lno, filename in enumerate(devices):
             elif value == 'UDMA':
                 value = colorize('red', ' UltraDMA')
 
+            elif value == 'SPARE':
+                value = colorize('red', '   SPARE  ')
+
             elif value == 'TIMEOUT':
                 value = colorize('purple', ' TIME-OUT ')
 
