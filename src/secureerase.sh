@@ -42,7 +42,45 @@ parse_ata_estimate() {
   fi
 }
 
-IDENT="$(sudo "$HDPARM" -I "$DEVICE")"
+# Run hdparm, hide password chatter, keep real errors.
+run_hdparm() {
+  local output status
+  set +e
+  output="$(sudo "$HDPARM" "$@" 2>&1)"
+  status=$?
+  set -e
+
+  if echo "$output" | grep -qiE 'SG_IO:|bad/missing sense data|Input/output error|failed:|PERMISSION DENIED'; then
+    status=1
+  fi
+
+  if [[ "$status" -ne 0 ]]; then
+    echo "$output" \
+      | grep -vE '^security_password:' \
+      | grep -vE 'password="' \
+      >&2 || true
+    return 1
+  fi
+  return 0
+}
+
+try_disable_password() {
+  echo "Attempting to clear the temporary security password…" >&2
+  if run_hdparm --user-master u --security-disable "$PASS" "$DEVICE"; then
+    echo "Temporary security password cleared." >&2
+  else
+    echo "Warning: could not clear the temporary password on $DEVICE." >&2
+    echo "The drive may still be locked with password \"$PASS\"." >&2
+  fi
+}
+
+IDENT="$(sudo "$HDPARM" -I "$DEVICE" 2>/dev/null)"
+
+if echo "$IDENT" | grep -E $'\tfrozen' | grep -qv 'not'; then
+  echo "Error: $DEVICE security is frozen. Secure erase cannot run." >&2
+  echo "Unfreeze by hot-plugging the drive or suspending/resuming the system, then retry." >&2
+  exit 1
+fi
 
 if echo "$IDENT" | grep 'supported: enhanced erase' | grep -qv 'not'; then
   MODE=--security-erase-enhanced
@@ -82,12 +120,21 @@ echo "Method:         $LABEL"
 echo "Estimated time: $ESTIMATE_DISPLAY"
 echo
 echo "Starting secure erase…"
-echo
 
-sudo "$HDPARM" --user-master u --security-set-pass "$PASS" "$DEVICE"
+if ! run_hdparm --user-master u --security-set-pass "$PASS" "$DEVICE"; then
+  echo "Error: failed to set the temporary security password on $DEVICE." >&2
+  exit 1
+fi
 
 START_TS="$(date +%s)"
-sudo "$HDPARM" --user-master u "$MODE" "$PASS" "$DEVICE"
+if ! run_hdparm --user-master u "$MODE" "$PASS" "$DEVICE"; then
+  END_TS="$(date +%s)"
+  ELAPSED=$((END_TS - START_TS))
+  echo
+  echo "Secure erase failed after $(format_duration "$ELAPSED")." >&2
+  try_disable_password
+  exit 1
+fi
 END_TS="$(date +%s)"
 ELAPSED=$((END_TS - START_TS))
 
