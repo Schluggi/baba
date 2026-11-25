@@ -1,3 +1,20 @@
+## [6.5.0](https://git.gecloud.pl/schluggi/baba/compare/6.4.1...6.5.0) (2026-11-25)
+
+### Features
+
+* detect SATA lifetime from generic wear/life SMART attrs ([f50d1a7](https://git.gecloud.pl/schluggi/baba/commit/f50d1a74a7c5ddd1b1f2c0ec6a2abe959bcc0bdd))
+* **packaging:** publish deb/rpm to Gitea registries with repo sources ([6e49c4d](https://git.gecloud.pl/schluggi/baba/commit/6e49c4dccedf075b335550c04ea68b4b8edf2ddb))
+* **secureerase:** colorize status badges like baba ([9fe926b](https://git.gecloud.pl/schluggi/baba/commit/9fe926bd481904ff69ced1bff92b5eccec2df03d))
+* **secureerase:** hint on failure when device is USB-attached ([8f18411](https://git.gecloud.pl/schluggi/baba/commit/8f184118ddebafc50bcb354f609f19330e280fec))
+* **secureerase:** prefer enhanced ATA erase when supported ([603fce6](https://git.gecloud.pl/schluggi/baba/commit/603fce6c449fea6155e188e1e193e3d0e53858f9))
+* **secureerase:** show estimated and elapsed erase time ([04195b4](https://git.gecloud.pl/schluggi/baba/commit/04195b45705f9b7e50bed1b4a9c4e2ec603a65f4))
+
+### Bug Fixes
+
+* **secureerase:** clear temporary password after failed erase ([3191518](https://git.gecloud.pl/schluggi/baba/commit/319151871d4719bc45bfe5cf15b7e43b9847f6f4))
+* **secureerase:** hide hdparm noise and fail on SG_IO errors ([32a8a6b](https://git.gecloud.pl/schluggi/baba/commit/32a8a6b5a5090066fa4e0e3b642fdba30b93b9b6))
+* **secureerase:** hide SG_IO sense-data noise from failures ([f5b0b11](https://git.gecloud.pl/schluggi/baba/commit/f5b0b11a3253a71172d6eaa2c7248edf2bc6ef31))
+
 ## [6.4.1](https://git.gecloud.pl/schluggi/baba/compare/6.4.0...6.4.1) (2026-11-25)
 
 ### Bug Fixes
