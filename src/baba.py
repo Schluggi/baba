@@ -7,8 +7,8 @@ from urllib.request import urlretrieve
 
 from devices import Device
 
-__version__ = '1.0.0'
-__versionDate__ = '2026-11-25'
+__version__ = '6.3.3'
+__versionDate__ = '2025-02-10'
 
 supported = ('sd', 'mmcblk', 'sr', 'vd', 'nvme')
 
@@ -40,6 +40,7 @@ parser.add_argument('-m', '--mib', help='show sizes in KiB, MiB, GiB, TiB and Pi
 parser.add_argument('-u', '--update-drivedb', help='updating drivedb.h to increase the S.M.A.R.T. compatibility. This is equal to "update-smart-drivedb"', action='store_true')
 parser.add_argument('-t', '--timeout', help='the time to wait for a timeout in seconds (default 4)', nargs='?', default=4)
 parser.add_argument('-v', '--verbose', help='increase output verbosity', action='store_true')
+parser.add_argument('-V', '--version', action='version', version=f'Baba {__version__} ({__versionDate__})')
 parser.add_argument('-w', '--written', help='use 32 KB LBAs instead of the default 512 Bytes to calculate the "written" value (only for non-nvme devices)', action='store_true')
 
 args = parser.parse_args()
