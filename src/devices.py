@@ -28,6 +28,15 @@ class Device(object):
         self.smart_support = 'UNKNOWN'
         self.vendor_model = ''
 
+    def _run_smartctl(self, *extra_args):
+        cmd = ['smartctl', *extra_args, '-a', self.path]
+        process = Popen(cmd, stdout=PIPE, stderr=STDOUT)
+        if self.timeout:
+            process.wait(self.timeout)
+        else:
+            process.wait()
+        return process.stdout.read().decode()
+
     def fetch_smart(self):
         self.smart_data = {}
         self.smart_info = {}
@@ -35,12 +44,17 @@ class Device(object):
         self.smart_support = 'UNKNOWN'
         self.vendor_model = ''
 
-        process = Popen(['smartctl', '-a', self.path], stdout=PIPE, stderr=STDOUT)
-        if self.timeout:
-            returncode = process.wait(self.timeout)
-        else:
-            returncode = process.wait()
-        output = process.stdout.read().decode()
+        output = self._run_smartctl()
+
+        # Unknown USB bridges often still work with SCSI-ATA Translation (-d sat).
+        if 'Unknown USB bridge' in output:
+            sat_output = self._run_smartctl('-d', 'sat')
+            if ('=== START OF READ SMART DATA SECTION ===' in sat_output
+                    or 'SMART overall-health self-assessment test result:' in sat_output
+                    or 'SMART Health Status:' in sat_output):
+                output = sat_output
+            else:
+                self.smart_health = 'USBB'
 
 #        if returncode != 0:  # TODO: IMPROVE ERROR HANDLING!
 #            raise FileNotFoundError(self.path)
