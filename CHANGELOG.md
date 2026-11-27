@@ -1,3 +1,9 @@
+## [7.0.2](https://git.gecloud.pl/schluggi/baba/compare/7.0.1...7.0.2) (2026-11-27)
+
+### Bug Fixes
+
+* retry smartctl with -d sat for unknown USB bridges ([5022355](https://git.gecloud.pl/schluggi/baba/commit/50223558ea806f381f0805ab5ad925ca7bddbcf9))
+
 ## [7.0.1](https://git.gecloud.pl/schluggi/baba/compare/7.0.0...7.0.1) (2026-11-25)
 
 ### Bug Fixes
