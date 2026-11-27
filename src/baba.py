@@ -7,7 +7,7 @@ from urllib.request import urlretrieve
 
 from devices import Device, parse_int_with_separators
 
-__version__ = '7.0.0'
+__version__ = '7.0.1'
 __versionDate__ = '2026-11-25'
 
 supported = ('sd', 'mmcblk', 'sr', 'vd', 'nvme')

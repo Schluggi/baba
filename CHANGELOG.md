@@ -1,3 +1,9 @@
+## [7.0.1](https://git.gecloud.pl/schluggi/baba/compare/7.0.0...7.0.1) (2026-11-25)
+
+### Bug Fixes
+
+* return None from lifetime when SMART data is missing ([26b327c](https://git.gecloud.pl/schluggi/baba/commit/26b327cba21ef4ce018241dc68f498c5a85a19f9))
+
 ## [7.0.0](https://git.gecloud.pl/schluggi/baba/compare/6.6.0...7.0.0) (2026-11-25)
 
 ### ⚠ BREAKING CHANGES
