@@ -239,10 +239,10 @@ class Device(object):
         hours = False
 
         if self.name.startswith('sd') and '9' in self.smart_data:
-            hours = int(self.smart_data['9']['raw_value'])
+            hours = parse_int_with_separators(self.smart_data['9']['raw_value'])
 
         elif self.name.startswith('nvme') and 'Power On Hours' in self.smart_data:
-            hours = int(self.smart_data['Power On Hours'])
+            hours = parse_int_with_separators(self.smart_data['Power On Hours'])
 
         if hours:
             if hours < 24:
