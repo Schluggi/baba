@@ -1,3 +1,9 @@
+## [7.0.3](https://git.gecloud.pl/schluggi/baba/compare/7.0.2...7.0.3) (2026-12-01)
+
+### Bug Fixes
+
+* parse Power On Hours with locale separators ([383dd31](https://git.gecloud.pl/schluggi/baba/commit/383dd31bc7d7cfb2568b6902920d1e1f8c35363d))
+
 ## [7.0.2](https://git.gecloud.pl/schluggi/baba/compare/7.0.1...7.0.2) (2026-11-27)
 
 ### Bug Fixes
